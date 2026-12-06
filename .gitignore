@@ -2,7 +2,7 @@
 macos/build/
 
 # Screenshots and reports written by the WebKit test suites
-audit/
+/audit/
 
 # macOS
 .DS_Store
