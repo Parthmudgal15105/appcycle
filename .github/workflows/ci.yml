@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build (ad-hoc signed)
+        run: ./macos/build.sh
+      - name: Verify signature
+        run: codesign --verify --strict macos/build/Appcycle.app
+      - name: Native storage and quit checks
+        run: ./tools/native/test.sh
+      - name: Prompt system checks
+        run: |
+          node tools/prompt-system/check.cjs
+          node tools/prompt-system/governance.cjs
+      - name: Security, quit and performance checks
+        run: |
+          node tools/audit/security.mjs
+          node tools/audit/quit.mjs
+          node tools/performance/check-derived.mjs
+
+  webkit:
+    # Renders the real interface offscreen. Kept separate because it needs a window server.
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Product workflows
+        run: ./tools/product-research/test.sh
+      - name: Feature completeness
+        run: ./tools/feature-completeness/test.sh

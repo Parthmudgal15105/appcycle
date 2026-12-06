@@ -1,0 +1,20 @@
+{
+  "library": "square.grid.2x2",
+  "summary": "list.bullet.rectangle",
+  "project": "folder",
+  "export": "square.and.arrow.up",
+  "restore": "arrow.counterclockwise",
+  "add": "plus",
+  "copy": "doc.on.doc",
+  "search": "magnifyingglass",
+  "close": "xmark",
+  "earlier": "arrow.up",
+  "later": "arrow.down",
+  "back": "chevron.left",
+  "open": "chevron.right",
+  "edit": "pencil",
+  "replace": "doc.badge.arrow.up",
+  "new-project": "folder.badge.plus",
+  "ready": "checkmark.circle",
+  "empty": "circle.dashed"
+}

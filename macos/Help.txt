@@ -1,0 +1,46 @@
+APP CYCLE · YOUR PROMPT WORKSPACE
+
+Start with your prompt library
+Expand macOS App or Chrome Web Extension in the sidebar. Each folder has Building from Scratch and Improvement workflows. Chrome starts with the Master Orchestrator, uses extension-specific planning and relevant shared prompts, then runs Prompt 18 for SEO/ASO before production readiness and final publication or update verification. Each collection has its own editable prompt copies.
+
+Build from scratch keeps the original 19 stages. Import TXT or Markdown into empty stages, or open a prompt to paste and edit its complete text. Improve existing apps is a separate collection for up to 15 prompts. Add each prompt, review its title, description and full text, then approve it. Editing an approved improvement prompt returns it to review. Use Search to find titles and content. Prompt Summary covers the original build stages.
+
+Work through a project
+Create a project, choose its platform and workflow, describe your idea, and mark stages as you complete them. The checklist preview shows the stage count and sequence. Use Edit Project to change the platform or workflow later. Progress is retained separately for each combination. Older projects ask you to choose their type before showing a checklist. “Include this idea when copying a prompt” adds the project context to the copied text. Your original prompt is kept intact.
+
+Keyboard shortcuts
+Command-N                 New project
+Command-I                  Import prompts
+Command-S                 Save workspace now
+Command-E                 Export a JSON backup
+Command-F                 Find in the current prompt or view
+Command-G                 Next match in an open prompt
+Shift-Command-G          Previous match
+Command-1 / 2 / 3        Library / Projects / Summary
+Command-0                 Show the workspace
+Command-comma          Settings
+Command-W                Close the current dialog or window
+Command-Q                 Save and quit Appcycle
+
+While finding text, Return selects the next match and Shift-Return selects the previous match. Escape dismisses a dialog. Standard Cut, Copy, Paste, Undo and Redo use the Mac text responder.
+
+Your data and backups
+The Mac app stores its workspace in:
+~/Library/Application Support/Appcycle/workspace.json
+
+The preceding save is kept as workspace.previous.json. It is a recovery copy, not a substitute for exported backups. Export Backup includes all prompts and projects. Restore Backup replaces the current workspace after confirmation.
+
+If the saved workspace cannot be read, Appcycle blocks saving rather than replacing it with an empty library. You can inspect the folder, retry loading, or choose to recover a valid previous save. Recovery preserves the current file separately first.
+
+If saving fails while quitting, Appcycle stays open. Try Save Workspace again or export a backup. “Quit Without Saving” can discard changes that have not reached disk.
+
+Closing and reopening
+Closing the workspace keeps Appcycle running. Click its Dock icon or choose Window > Show Workspace to return. Use Quit to exit completely. Window position and size are restored by macOS.
+
+Appearance and accessibility
+Choose System, Light or Dark in Settings or the sidebar. Both controls use the same preference. Appcycle also follows Reduce Motion, Reduce Transparency and increased-contrast display preferences where supported.
+
+Privacy and installation
+Appcycle works offline. It has no account, cloud sync, telemetry, microphone, camera, Accessibility or Input Monitoring requirement. Existing Appcycle JSON backups can still be restored. Replacing the app bundle does not remove the separate saved workspace.
+
+This local build is ad hoc signed for this Mac. It is not Developer ID signed or notarized for general distribution.

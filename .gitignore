@@ -1,0 +1,19 @@
+# Build output
+macos/build/
+
+# Screenshots and reports written by the WebKit test suites
+audit/
+
+# macOS
+.DS_Store
+
+# Local tooling and secrets
+node_modules/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12

@@ -1,0 +1,50 @@
+'use strict';
+// Runs only in a disposable, synthetic bridge fixture. No user's files or clipboard.
+const run=document.createElement('button');run.id='runInteractions';run.textContent='Run interaction checks';run.style='position:fixed;top:0;right:0;z-index:9999';document.body.append(run);
+const output=document.createElement('pre');output.id='interactionReport';document.body.append(output);
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+run.onclick=async()=>{
+ run.disabled=true;const results=[];const check=(name,passed,detail='')=>results.push({name,passed,detail});
+ const flush=async()=>{interactionFixture.hold=false;for(let i=0;i<8;i++){interactionFixture.saves.splice(0).forEach(resolve=>resolve(true));await pause(0)}};
+ const dispatch=(element,type)=>element.dispatchEvent(new Event(type,{bubbles:true}));
+ try{
+ currentView='library';query='';render();await pause(0);
+ const id=state.prompts[0].id;let opener=main.querySelector('[data-open]');opener.focus();opener.click();await pause(0);
+ check('Find arrows disabled with no query',$('#findNext').disabled&&$('#findPrevious').disabled);
+ $('#findText').value='Research';dispatch($('#findText'),'input');$('#findText').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ check('First find action selects first match',$('#promptBody').selectionStart===0,String($('#promptBody').selectionStart));
+ $('#editor').close();await pause(20);
+ check('Editor dismissal restores opener focus',document.activeElement.dataset.open===id);
+ currentView='projects';render();newProject();$('#projectPlatform').value='macos';$('#projectWorkflow').value='build';$('#projectName').value='Interaction fixture';interactionFixture.hold=true;
+ const initial=state.projects.length;dispatch($('#projectForm'),'submit');dispatch($('#projectForm'),'submit');await pause(0);
+ check('Repeated project submit creates exactly one project',state.projects.length===initial+1,String(state.projects.length-initial));
+ await flush();$('#projectDialog').close();currentView='project';activeProject=state.projects[0].id;render();await pause(0);
+ $('#includeContext').checked=false;dispatch($('#includeContext'),'change');const box=main.querySelector('[data-complete]');box.focus();interactionFixture.hold=true;
+ box.checked=true;dispatch(box,'change');box.checked=false;dispatch(box,'change');box.checked=true;dispatch(box,'change');await pause(0);await flush();
+ check('Completion keeps the same checkbox and focus',box.isConnected&&document.activeElement===box);check('Completion preserves copy-context choice',!$('#includeContext').checked);
+ check('Rapid completion has one final saved membership',state.projects[0].completed.filter(key=>key===box.dataset.complete).length===1);
+ interactionFixture.hold=true;const next=main.querySelectorAll('[data-complete]')[1];next.checked=true;dispatch(next,'change');$('#projectsNav').click();await pause(0);await flush();
+ check('Save completion does not interrupt navigation',currentView==='projects'&&!!main.querySelector('#newProject')&&interactionFixture.errors.length===0,interactionFixture.errors.join(';'));
+ $('#summaryNav').click();await pause(0);$('#summarySearch').value='security';dispatch($('#summarySearch'),'input');$('#libraryNav').click();await pause(0);$('#summaryNav').click();await pause(0);check('Summary query survives navigation',$('#summarySearch').value==='security');$('#libraryNav').click();await pause(0);opener=main.querySelector('[data-open]');opener.click();await pause(0);
+ interactionFixture.hold=true;$('#promptBody').value+=' edited';dispatch($('#promptBody'),'input');await pause(380);$('#editor').close();await pause(0);
+ const second=main.querySelectorAll('[data-open]')[1];second.click();await pause(0);await flush();
+ check('Old autosave does not overwrite new editor status',$('#saveState').textContent==='Changes save automatically',$('#saveState').textContent);
+ $('#editor').close();await pause(0);const copy=main.querySelector('[data-copy]');const label=copy.textContent;copy.focus();
+ const copyStart=interactionFixture.copyCount;copy.click();copy.click();await pause(0);
+ check('Copy acknowledges pending and prevents duplicates',copy.getAttribute('aria-busy')==='true'&&interactionFixture.copyCount===copyStart+1);
+ interactionFixture.copies.splice(0).forEach(resolve=>resolve(true));await pause(0);
+ check('Copy settles without label or width-content replacement',!copy.hasAttribute('aria-busy')&&!copy.disabled&&copy.textContent===label);check('Pending copy restores keyboard focus',document.activeElement===copy);
+ main.querySelector('[data-open]').click();await pause(0);const selectionField=$('#promptBody');selectionField.focus();selectionField.setSelectionRange(3,8);interactionFixture.copyFail=true;const originalExec=document.execCommand;document.execCommand=()=>false;$('#editorCopy').click();await pause(0);check('Clipboard failure keeps selection and shows recovery',document.activeElement===selectionField&&selectionField.selectionStart===3&&selectionField.selectionEnd===8&&$('#editorActionStatus').textContent.includes('Clipboard unavailable')&&!$('#editorCopy').disabled);document.execCommand=originalExec;interactionFixture.copyFail=false;$('#editor').close();await pause(0);
+ for(let i=0;i<6;i++){main.querySelector('[data-open]').click();$('#editor').close();await pause(0)}check('Rapid dialog reopen ends closed with usable opener',!$('#editor').open&&!!document.activeElement.dataset.open);
+ const filePrompt=state.prompts[0],otherPrompt=state.prompts[1],originalOther=otherPrompt.body;main.querySelector('[data-open]').click();await pause(0);let finishRead;const read=$('#singlePromptInput').onchange({target:{files:[{size:20,text:()=>new Promise(resolve=>finishRead=resolve)}],value:'file'}});$('#editor').close();await pause(0);main.querySelectorAll('[data-open]')[1].click();await pause(0);finishRead('Outdated replacement');await read;check('Delayed file read cannot replace a later editor',filePrompt.body!=='Outdated replacement'&&otherPrompt.body===originalOther&&$('#promptBody').value===originalOther);$('#editor').close();await pause(0);
+ const confirm=confirmAction('Test confirmation','No files will be changed.');await pause(0);check('Confirmation starts on safe cancel action',document.activeElement===$('#cancelConfirm'));$('#confirmDialog').dispatchEvent(new Event('cancel',{cancelable:true}));check('Escape confirmation resolves false',await confirm===false);
+ currentView='project';activeProject=state.projects[0].id;render();await pause(0);interactionFixture.fail=true;const failure=main.querySelector('[data-complete]');failure.checked=!failure.checked;dispatch(failure,'change');await pause(20);
+ check('Save failure is visible without discarding local intent',$('#workspaceSaveStatus')?.textContent==='Not saved — export a backup'&&failure.isConnected&&$('#toast').textContent.includes('Could not save'));
+ interactionFixture.fail=false;await save();
+ check('A subsequent successful save recovers status',$('#workspaceSaveStatus')?.textContent==='Saved on this device');
+ check('No uncaught errors',interactionFixture.errors.length===0,interactionFixture.errors.join(';'));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-test-reduced');newProject();await pause(0);
+ check('Dialog has an accessible name',$('#projectDialog').getAttribute('aria-labelledby')==='projectDialogTitle');
+ check('Motion follows the tested preference branch',getComputedStyle($('#projectDialog')).animationName===(reduced?'none':'dialog-arrive'),`reduced-branch=${reduced}; animation=${getComputedStyle($('#projectDialog')).animationName}`);$('#projectDialog').close();
+ }catch(error){check('Harness completed',false,String(error));}finally{interactionFixture.hold=false;interactionFixture.fail=false;await flush();run.disabled=false;output.textContent=JSON.stringify({results,passed:results.filter(r=>r.passed).length,total:results.length},null,2);output.dataset.complete='true'}
+};
